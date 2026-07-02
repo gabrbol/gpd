@@ -1,5 +1,7 @@
 #include <gpd/descriptor/image_strategy.h>
 
+#include <vector>
+
 #include <gpd/descriptor/image_12_channels_strategy.h>
 #include <gpd/descriptor/image_15_channels_strategy.h>
 #include <gpd/descriptor/image_1_channels_strategy.h>
@@ -159,8 +161,9 @@ cv::Mat ImageStrategy::createDepthImage(
     const Eigen::Matrix3Xd &points, const Eigen::VectorXi &cell_indices) const {
   cv::Mat image(image_params_.size_, image_params_.size_, CV_32FC1,
                 cv::Scalar(0.0));
-  float avgs[image_params_.size_ * image_params_.size_] = {0};
-  float counts[image_params_.size_ * image_params_.size_] = {0};
+  const int num_cells = image_params_.size_ * image_params_.size_;
+  std::vector<float> avgs(num_cells, 0.f);
+  std::vector<float> counts(num_cells, 0.f);
 
   //  double t0 = omp_get_wtime();
   for (int i = 0; i < cell_indices.rows(); i++) {
@@ -197,7 +200,7 @@ cv::Mat ImageStrategy::createShadowImage(
                 cv::Scalar(0.0));
   cv::Mat nonzero(image_params_.size_, image_params_.size_, CV_8UC1,
                   cv::Scalar(0));
-  float counts[image_params_.size_ * image_params_.size_] = {0};
+  std::vector<float> counts(image_params_.size_ * image_params_.size_, 0.f);
 
   for (int i = 0; i < cell_indices.rows(); i++) {
     const int &idx = cell_indices[i];
